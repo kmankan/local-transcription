@@ -7,14 +7,15 @@
       "acceptanceCriteria": [
         "src/ directory with __init__.py exists",
         "src/models/ directory with __init__.py exists",
-        "config.yaml with model, audio, hotkey, output settings",
+        "config.yaml with model set to 'whisper-tiny' by default",
+        "config.yaml with audio, hotkey, output settings",
         "src/config.py that loads and validates config.yaml",
         "Config dataclass with typed fields",
         "uv run python -m src.config prints loaded config"
       ],
       "priority": 1,
       "passes": false,
-      "notes": "Foundation for all other modules"
+      "notes": "Foundation for all other modules. Default model is whisper-tiny (75MB)."
     },
     {
       "id": "US-002",
@@ -27,21 +28,21 @@
       ],
       "priority": 2,
       "passes": false,
-      "notes": "Interface that Parakeet and Whisper backends will implement"
+      "notes": "Interface that Whisper and Parakeet backends will implement"
     },
     {
       "id": "US-003",
-      "title": "Implement Parakeet model backend",
+      "title": "Implement Whisper model backend",
       "acceptanceCriteria": [
-        "src/models/parakeet.py implementing AbstractTranscriptionModel",
-        "Loads nvidia/parakeet-tdt-0.6b-v3 from HuggingFace",
+        "src/models/whisper.py implementing AbstractTranscriptionModel",
+        "Supports whisper-tiny, whisper-base, whisper-small, whisper-medium, whisper-large",
+        "Model selection via config (e.g., 'whisper-tiny', 'whisper-base')",
         "transcribe_stream() accepts audio chunks and yields text",
-        "Handles model not downloaded gracefully with clear error",
-        "uv run python -m src.models.parakeet runs basic test"
+        "uv run python -m src.models.whisper downloads whisper-tiny and runs basic test"
       ],
       "priority": 3,
       "passes": false,
-      "notes": "Primary model backend using NeMo toolkit"
+      "notes": "Primary model backend for testing. Add openai-whisper dependency. whisper-tiny is only 75MB."
     },
     {
       "id": "US-004",
@@ -50,7 +51,7 @@
         "src/audio.py with AudioCapture class",
         "Uses sounddevice for microphone input",
         "Captures 16kHz mono audio",
-        "Provides async generator yielding audio chunks",
+        "Provides callback-based streaming of audio chunks",
         "start() and stop() methods",
         "uv run python -m src.audio captures and prints audio levels for 5 seconds"
       ],
@@ -93,11 +94,11 @@
       "title": "Create streaming transcriber coordinator",
       "acceptanceCriteria": [
         "src/transcriber.py with StreamingTranscriber class",
-        "Loads model based on config",
+        "Loads model based on config (defaults to whisper-tiny)",
         "process_audio(chunk) method that feeds audio to model",
-        "Emits partial transcriptions via callback",
+        "Emits transcriptions via callback",
         "Handles buffering for streaming inference",
-        "Works with Parakeet backend"
+        "Works with Whisper backend"
       ],
       "priority": 7,
       "passes": false,
@@ -113,25 +114,26 @@
         "Hotkey toggles listening state",
         "When listening: captures audio, transcribes, injects text",
         "Clean shutdown on Ctrl+C",
-        "Prints status messages (Ready, Listening, Stopped)"
+        "Prints status messages (Ready, Listening, Stopped)",
+        "End-to-end test: press hotkey, speak, see text typed"
       ],
       "priority": 8,
       "passes": false,
-      "notes": "Main entry point"
+      "notes": "Main entry point. Test with whisper-tiny."
     },
     {
       "id": "US-009",
-      "title": "Add Whisper model backend",
+      "title": "Add Parakeet model backend (optional)",
       "acceptanceCriteria": [
-        "src/models/whisper.py implementing AbstractTranscriptionModel",
-        "Supports whisper-tiny, whisper-base, whisper-small, whisper-medium",
-        "Model selection via config",
-        "transcribe_stream() works with chunked audio",
-        "uv run python -m src.models.whisper runs basic test"
+        "src/models/parakeet.py implementing AbstractTranscriptionModel",
+        "Loads nvidia/parakeet-tdt-0.6b-v3 from HuggingFace via NeMo",
+        "transcribe_stream() accepts audio chunks and yields text",
+        "Handles model not downloaded gracefully with clear error message",
+        "uv run python -m src.models.parakeet runs without import errors"
       ],
       "priority": 9,
       "passes": false,
-      "notes": "Alternative backend, lighter weight. Add openai-whisper dependency."
+      "notes": "Higher quality model but requires 2.5GB download. Code-only test - actual model test is optional."
     },
     {
       "id": "US-010",
