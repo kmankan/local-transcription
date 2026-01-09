@@ -1,0 +1,31 @@
+# Ralph Progress Log
+Started: 2025-01-09
+
+## Codebase Patterns
+- Package manager: uv (use `uv add`, `uv run`, `uv sync`)
+- Python version: 3.12+
+- Audio format: 16kHz mono, float32
+- Config: PyYAML loading config.yaml
+- Module testing: Each src module runnable with `python -m src.module`
+- Type hints required throughout
+
+## Key Files
+- main.py - Entry point
+- config.yaml - User configuration
+- src/config.py - Config loading
+- src/audio.py - Microphone capture
+- src/transcriber.py - Model inference coordinator
+- src/hotkey.py - Global hotkey listener
+- src/injector.py - Text injection
+- src/models/base.py - Abstract model interface
+- src/models/parakeet.py - Parakeet backend
+- src/models/whisper.py - Whisper backend
+
+## Dependencies
+- nemo_toolkit[asr] - Already installed
+- sounddevice - For audio capture (to add)
+- pynput - For hotkey and text injection (to add)
+- pyyaml - For config loading (to add)
+- numpy - For audio buffer handling (to add)
+
+---

@@ -1,0 +1,151 @@
+{
+  "branchName": "ralph/real-time-transcription",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Create project structure and config system",
+      "acceptanceCriteria": [
+        "src/ directory with __init__.py exists",
+        "src/models/ directory with __init__.py exists",
+        "config.yaml with model, audio, hotkey, output settings",
+        "src/config.py that loads and validates config.yaml",
+        "Config dataclass with typed fields",
+        "uv run python -m src.config prints loaded config"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Foundation for all other modules"
+    },
+    {
+      "id": "US-002",
+      "title": "Create abstract model base class",
+      "acceptanceCriteria": [
+        "src/models/base.py with AbstractTranscriptionModel class",
+        "Abstract methods: load(), transcribe_stream(), cleanup()",
+        "Type hints for all methods",
+        "Docstrings explaining expected behavior"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Interface that Parakeet and Whisper backends will implement"
+    },
+    {
+      "id": "US-003",
+      "title": "Implement Parakeet model backend",
+      "acceptanceCriteria": [
+        "src/models/parakeet.py implementing AbstractTranscriptionModel",
+        "Loads nvidia/parakeet-tdt-0.6b-v3 from HuggingFace",
+        "transcribe_stream() accepts audio chunks and yields text",
+        "Handles model not downloaded gracefully with clear error",
+        "uv run python -m src.models.parakeet runs basic test"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Primary model backend using NeMo toolkit"
+    },
+    {
+      "id": "US-004",
+      "title": "Implement audio capture module",
+      "acceptanceCriteria": [
+        "src/audio.py with AudioCapture class",
+        "Uses sounddevice for microphone input",
+        "Captures 16kHz mono audio",
+        "Provides async generator yielding audio chunks",
+        "start() and stop() methods",
+        "uv run python -m src.audio captures and prints audio levels for 5 seconds"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "Add sounddevice dependency"
+    },
+    {
+      "id": "US-005",
+      "title": "Implement hotkey listener",
+      "acceptanceCriteria": [
+        "src/hotkey.py with HotkeyListener class",
+        "Uses pynput for global hotkey detection",
+        "Parses hotkey string from config (e.g., cmd+shift+space)",
+        "Callbacks for on_activate and on_deactivate",
+        "Toggle mode (press to start, press again to stop)",
+        "uv run python -m src.hotkey prints when hotkey is pressed"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Add pynput dependency. Requires macOS Accessibility permissions."
+    },
+    {
+      "id": "US-006",
+      "title": "Implement text injector",
+      "acceptanceCriteria": [
+        "src/injector.py with TextInjector class",
+        "Uses pynput to type text at cursor position",
+        "type_text(text) method that types given string",
+        "Handles special characters properly",
+        "Rate limiting to avoid overwhelming input",
+        "uv run python -m src.injector types 'Hello from transcription!' after 3 second delay"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "Uses pynput (already added for hotkey). Requires macOS Accessibility permissions."
+    },
+    {
+      "id": "US-007",
+      "title": "Create streaming transcriber coordinator",
+      "acceptanceCriteria": [
+        "src/transcriber.py with StreamingTranscriber class",
+        "Loads model based on config",
+        "process_audio(chunk) method that feeds audio to model",
+        "Emits partial transcriptions via callback",
+        "Handles buffering for streaming inference",
+        "Works with Parakeet backend"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Bridges audio capture and model inference"
+    },
+    {
+      "id": "US-008",
+      "title": "Create main coordinator",
+      "acceptanceCriteria": [
+        "main.py that ties all components together",
+        "Loads config on startup",
+        "Initializes model, audio, hotkey, injector",
+        "Hotkey toggles listening state",
+        "When listening: captures audio, transcribes, injects text",
+        "Clean shutdown on Ctrl+C",
+        "Prints status messages (Ready, Listening, Stopped)"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "Main entry point"
+    },
+    {
+      "id": "US-009",
+      "title": "Add Whisper model backend",
+      "acceptanceCriteria": [
+        "src/models/whisper.py implementing AbstractTranscriptionModel",
+        "Supports whisper-tiny, whisper-base, whisper-small, whisper-medium",
+        "Model selection via config",
+        "transcribe_stream() works with chunked audio",
+        "uv run python -m src.models.whisper runs basic test"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "Alternative backend, lighter weight. Add openai-whisper dependency."
+    },
+    {
+      "id": "US-010",
+      "title": "Add error handling and user feedback",
+      "acceptanceCriteria": [
+        "Clear error messages when permissions missing",
+        "Instructions printed for granting macOS permissions",
+        "Graceful handling when model not downloaded",
+        "Audio device not found handling",
+        "Status indicator showing current state"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Polish for real-world usage"
+    }
+  ]
+}
